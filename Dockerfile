@@ -1,4 +1,5 @@
 FROM alpine:latest AS alpine-release
+RUN apk upgrade --no-cache
 WORKDIR /srv
 COPY templates/ /srv/templates/
 COPY telefonistka /usr/local/bin/

@@ -29,21 +29,21 @@ func generateDiffOutput(ghPrClientDetails GhPrClientDetails, defaultBranch strin
 				targetFileContent, _, _ := GetFileContent(ghPrClientDetails, defaultBranch, targetPath+"/"+filename)
 
 				edits := myers.ComputeEdits(span.URIFromPath(filename), sourceFileContent, targetFileContent)
-				diffOutput.WriteString(fmt.Sprint(gotextdiff.ToUnified(sourcePath+"/"+filename, targetPath+"/"+filename, sourceFileContent, edits)))
+				fmt.Fprint(&diffOutput, gotextdiff.ToUnified(sourcePath+"/"+filename, targetPath+"/"+filename, sourceFileContent, edits))
 				filesWithDiff = append(filesWithDiff, sourcePath+"/"+filename)
 			} else {
 				ghPrClientDetails.PrLogger.Debugf("%s is identical to  %s", sourcePath+"/"+filename, targetPath+"/"+filename)
 			}
 		} else {
 			hasDiff = true
-			diffOutput.WriteString(fmt.Sprintf("--- %s/%s (missing from target dir %s)\n", sourcePath, filename, targetPath))
+			fmt.Fprintf(&diffOutput, "--- %s/%s (missing from target dir %s)\n", sourcePath, filename, targetPath)
 		}
 	}
 
 	// then going over the target to check files that only exists there
 	for filename := range targetFilesSHAs {
 		if _, found := sourceFilesSHAs[filename]; !found {
-			diffOutput.WriteString(fmt.Sprintf("+++ %s/%s (missing from source dir %s)\n", targetPath, filename, sourcePath))
+			fmt.Fprintf(&diffOutput, "+++ %s/%s (missing from source dir %s)\n", targetPath, filename, sourcePath)
 			hasDiff = true
 		}
 	}
