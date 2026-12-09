@@ -20,10 +20,10 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/argoproj/argo-cd/v2/pkg/apiclient/session"
-	dockerclient "github.com/docker/docker/client"
+	"github.com/argoproj/argo-cd/v3/pkg/apiclient/session"
 	"github.com/google/go-github/v62/github"
 	"github.com/gorilla/websocket"
+	dockerclient "github.com/moby/moby/client"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"helm.sh/helm/v3/pkg/action"
@@ -280,9 +280,8 @@ func readFile(t *testing.T, path string) *bytes.Buffer {
 //nolint:unused
 func newDockerClient(t *testing.T) *dockerclient.Client {
 	t.Helper()
-	c, err := dockerclient.NewClientWithOpts(
+	c, err := dockerclient.New(
 		dockerclient.FromEnv,
-		dockerclient.WithAPIVersionNegotiation(),
 	)
 	checkErr(t, err)
 	return c
@@ -463,7 +462,7 @@ func forwardData(t *testing.T, ctx context.Context, fwd, wsURL string) {
 			} else if err != nil {
 				checkErr(t, err)
 			}
-			req, _ := http.NewRequestWithContext(context.Background(), http.MethodPost, fwd, bytes.NewReader(v.Body))
+			req, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, fwd, bytes.NewReader(v.Body))
 			req.Header = v.Header
 
 			// TODO: figure out how to handle properly

@@ -70,7 +70,7 @@ func proxyRequest(ctx context.Context, skipTLSVerify bool, originalHttpRequest *
 	req.Header = originalHttpRequest.Header.Clone()
 	// Because payload and headers are passed as-is, I'm hoping webhook signature validation will "just work"
 
-	resp, err := client.Do(req)
+	resp, err := client.Do(req) //nolint:gosec // G704: webhook proxy endpoint is configured by the server operator
 	if err != nil {
 		log.Errorf("Error proxying request to %s: %v", endpoint, err)
 		responses <- fmt.Sprintf("Failed to proxy request to %s", endpoint)
